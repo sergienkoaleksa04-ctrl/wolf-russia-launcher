@@ -1,8 +1,5 @@
 package ru.wolfrussia.launcher
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,110 +16,92 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private const val SERVER_IP = "5.182.4.101"
-private const val SERVER_PORT = 4445
-private const val SERVER_ADDRESS = "$SERVER_IP:$SERVER_PORT"
-
-private val Night = Color(0xFF080D18)
-private val Panel = Color(0xFF111C30)
-private val Blue = Color(0xFF258BFF)
-private val Red = Color(0xFFE43D55)
+private const val SERVER_ADDRESS = "5.182.4.101:4445"
+private val Night = Color(0xFF080B12)
+private val Panel = Color(0xFF151B27)
+private val Red = Color(0xFFE53945)
+private val Muted = Color(0xFF9AA6B8)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            WolfHome(
-                onPlay = {
-                    try {
-                        startActivity(
-                            Intent(
-                                Intent.ACTION_VIEW,
-                                Uri.parse("samp://$SERVER_ADDRESS")
-                            )
-                        )
-                        "Открываем совместимый SA-MP клиент…"
-                    } catch (_: ActivityNotFoundException) {
-                        "Не найден клиент, поддерживающий ссылку samp://. Установи совместимый Android SA-MP клиент."
-                    } catch (_: Exception) {
-                        "Не удалось открыть SA-MP клиент."
-                    }
-                }
-            )
-        }
+        setContent { WolfHome() }
     }
 }
 
 @Composable
-private fun WolfHome(onPlay: () -> String) {
+private fun WolfHome() {
     var notice by remember {
-        mutableStateOf("Адрес сервера настроен. Для игры нужен совместимый SA-MP клиент.")
+        mutableStateOf("Игровой клиент готовится к интеграции. Файлы GTA:SA 2.10 пока не добавлены.")
     }
     Surface(Modifier.fillMaxSize(), color = Night) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF142746), Night)))
-                .padding(22.dp),
+                .background(Brush.verticalGradient(listOf(Color(0xFF25202A), Night, Color(0xFF090D16))))
+                .padding(horizontal = 22.dp, vertical = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(Modifier.height(30.dp))
-            Text("🐺", fontSize = 66.sp)
-            Text("WOLF RUSSIA", color = Color.White, fontSize = 30.sp,
+            Spacer(Modifier.height(24.dp))
+            Text("🐺", fontSize = 72.sp)
+            Text("WOLF RUSSIA", color = Color.White, fontSize = 29.sp,
                 fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-            Text("ROLE PLAY • ANDROID", color = Blue, fontSize = 12.sp, letterSpacing = 3.sp)
-            Spacer(Modifier.height(30.dp))
-            Card(
-                colors = CardDefaults.cardColors(containerColor = Panel),
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.padding(18.dp)) {
-                    Text("ИГРОВОЙ СЕРВЕР", color = Color.LightGray, fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(8.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("●", color = Blue, fontSize = 18.sp)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Адрес настроен", color = Color.White, fontSize = 19.sp,
-                            fontWeight = FontWeight.Bold)
-                    }
-                    Text(SERVER_ADDRESS, color = Color(0xFF9EADC4),
-                        modifier = Modifier.padding(top = 8.dp))
-                    Text("Онлайн пока не проверяется", color = Color(0xFF9EADC4),
-                        modifier = Modifier.padding(top = 4.dp), fontSize = 12.sp)
-                }
+            Text("CRMP ROLE PLAY", color = Red, fontSize = 12.sp,
+                fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
+            Spacer(Modifier.height(28.dp))
+            InfoPanel(title = "ИГРОВОЙ СЕРВЕР") {
+                Text(SERVER_ADDRESS, color = Color.White, fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold)
+                Text("SA-MP 0.3.7 • CRMP", color = Muted, fontSize = 12.sp)
+                Text("Статус сервера не проверен", color = Color(0xFFFFC46B), fontSize = 12.sp)
             }
-            Spacer(Modifier.height(18.dp))
-            Card(
-                colors = CardDefaults.cardColors(containerColor = Panel),
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.padding(18.dp)) {
-                    Text("НОВОСТИ ПРОЕКТА", color = Blue, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(8.dp))
-                    Text("Добро пожаловать в WOLF RUSSIA!",
-                        color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text("Здесь будут новости и обновления сервера.",
-                        color = Color(0xFF9EADC4), modifier = Modifier.padding(top = 5.dp))
+            Spacer(Modifier.height(14.dp))
+            InfoPanel(title = "СОСТОЯНИЕ КЛИЕНТА") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("●", color = Red, fontSize = 13.sp)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Требуется интеграция", color = Color.White, fontWeight = FontWeight.Bold)
                 }
+                Text("Основа Android-клиента выбрана. Для сборки нужны оригинальные игровые файлы GTA:SA 2.10.",
+                    color = Muted, fontSize = 13.sp)
+            }
+            Spacer(Modifier.height(14.dp))
+            InfoPanel(title = "НОВОСТИ") {
+                Text("Добро пожаловать в WOLF RUSSIA!",
+                    color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("Здесь появятся новости и обновления проекта.",
+                    color = Muted, fontSize = 13.sp)
             }
             Spacer(Modifier.weight(1f))
             Button(
                 onClick = {
-                    notice = onPlay()
+                    notice = "PLAY станет доступна после встраивания и проверки игрового клиента."
                 },
                 modifier = Modifier.fillMaxWidth().height(62.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Blue)
+                colors = ButtonDefaults.buttonColors(containerColor = Red)
             ) {
-                Text("PLAY", fontSize = 22.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                Text("PLAY", fontSize = 22.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp)
             }
-            Text(notice, color = Color(0xFFB7C4D8), fontSize = 11.sp,
+            Text(notice, color = Muted, fontSize = 11.sp,
                 modifier = Modifier.padding(top = 12.dp))
-            Text("WOLF RUSSIA • VERSION 1.0.1", color = Color(0xFF64748B),
-                fontSize = 10.sp, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+            Text("WOLF RUSSIA • BUILD 1.1", color = Color(0xFF657083),
+                fontSize = 10.sp, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
+        }
+    }
+}
+
+@Composable
+private fun InfoPanel(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Panel),
+        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text(title, color = Red, fontSize = 11.sp, fontWeight = FontWeight.Black,
+                letterSpacing = 1.5.sp)
+            content()
         }
     }
 }
