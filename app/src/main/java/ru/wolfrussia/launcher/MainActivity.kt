@@ -1,5 +1,8 @@
 package ru.wolfrussia.launcher
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,6 +19,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+private const val SERVER_IP = "5.182.4.101"
+private const val SERVER_PORT = 4445
+private const val SERVER_ADDRESS = "$SERVER_IP:$SERVER_PORT"
+
 private val Night = Color(0xFF080D18)
 private val Panel = Color(0xFF111C30)
 private val Blue = Color(0xFF258BFF)
@@ -24,13 +31,33 @@ private val Red = Color(0xFFE43D55)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { WolfHome() }
+        setContent {
+            WolfHome(
+                onPlay = {
+                    try {
+                        startActivity(
+                            Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse("samp://$SERVER_ADDRESS")
+                            )
+                        )
+                        "Открываем совместимый SA-MP клиент…"
+                    } catch (_: ActivityNotFoundException) {
+                        "Не найден клиент, поддерживающий ссылку samp://. Установи совместимый Android SA-MP клиент."
+                    } catch (_: Exception) {
+                        "Не удалось открыть SA-MP клиент."
+                    }
+                }
+            )
+        }
     }
 }
 
 @Composable
-private fun WolfHome() {
-    var notice by remember { mutableStateOf("Игровой сервер пока не подключён") }
+private fun WolfHome(onPlay: () -> String) {
+    var notice by remember {
+        mutableStateOf("Адрес сервера настроен. Для игры нужен совместимый SA-MP клиент.")
+    }
     Surface(Modifier.fillMaxSize(), color = Night) {
         Column(
             modifier = Modifier
@@ -51,17 +78,19 @@ private fun WolfHome() {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(18.dp)) {
-                    Text("СТАТУС СЕРВЕРА", color = Color.LightGray, fontSize = 12.sp,
+                    Text("ИГРОВОЙ СЕРВЕР", color = Color.LightGray, fontSize = 12.sp,
                         fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("●", color = Red, fontSize = 18.sp)
+                        Text("●", color = Blue, fontSize = 18.sp)
                         Spacer(Modifier.width(8.dp))
-                        Text("Не подключён", color = Color.White, fontSize = 19.sp,
+                        Text("Адрес настроен", color = Color.White, fontSize = 19.sp,
                             fontWeight = FontWeight.Bold)
                     }
-                    Text("Игроков онлайн: —", color = Color(0xFF9EADC4),
+                    Text(SERVER_ADDRESS, color = Color(0xFF9EADC4),
                         modifier = Modifier.padding(top = 8.dp))
+                    Text("Онлайн пока не проверяется", color = Color(0xFF9EADC4),
+                        modifier = Modifier.padding(top = 4.dp), fontSize = 12.sp)
                 }
             }
             Spacer(Modifier.height(18.dp))
@@ -82,7 +111,7 @@ private fun WolfHome() {
             Spacer(Modifier.weight(1f))
             Button(
                 onClick = {
-                    notice = "Запуск недоступен: SA-MP клиент и адрес сервера ещё не подключены."
+                    notice = onPlay()
                 },
                 modifier = Modifier.fillMaxWidth().height(62.dp),
                 shape = RoundedCornerShape(16.dp),
@@ -92,7 +121,7 @@ private fun WolfHome() {
             }
             Text(notice, color = Color(0xFFB7C4D8), fontSize = 11.sp,
                 modifier = Modifier.padding(top = 12.dp))
-            Text("WOLF RUSSIA • VERSION 1.0.0", color = Color(0xFF64748B),
+            Text("WOLF RUSSIA • VERSION 1.0.1", color = Color(0xFF64748B),
                 fontSize = 10.sp, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
         }
     }
